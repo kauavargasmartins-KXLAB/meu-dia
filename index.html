@@ -164,9 +164,62 @@ h2{font-family:var(--f-display);font-weight:700;font-size:16px;margin:0;letter-s
 .row{display:flex;gap:8px;width:100%}
 .note{font-size:12px;color:var(--muted);text-align:center}
 
+
+[hidden]{display:none!important}
+.btn:disabled{opacity:.45;cursor:default}
+/* Gastos */
+.g-hero{border-radius:22px;padding:18px;background:linear-gradient(135deg,#0b1f3d 0%,#0a3b4a 55%,#0c5a3c 100%);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.g-hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px);pointer-events:none}
+.g-hero>*{position:relative;z-index:1}
+.g-mrow{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.g-mrow button{width:36px;height:36px;border-radius:11px;border:1px solid var(--line);background:rgba(0,0,0,.25);cursor:pointer;font-size:18px;line-height:1}
+.g-month{font-weight:700;text-transform:capitalize;font-size:14px}
+.g-total{font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+.g-sub{font-size:13px;color:rgba(255,255,255,.8)}
+.g-actions{display:flex;gap:8px}
+.g-cats{display:flex;flex-direction:column;gap:6px}
+.g-crow{display:grid;grid-template-columns:1fr auto;gap:6px 10px;background:transparent;border:1px solid transparent;border-radius:12px;padding:8px;text-align:left;cursor:pointer}
+.g-crow.on{border-color:var(--cyan);background:var(--glass)}
+.g-cn{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:600}
+.g-cn i,.g-mid span i,.g-chip i{width:9px;height:9px;border-radius:3px;display:inline-block;flex:none}
+.g-cv{font-family:var(--f-mono);font-size:12.5px}
+.g-cv em{font-style:normal;color:var(--muted);margin-left:4px}
+.g-cb{grid-column:1/-1;height:6px;border-radius:99px;background:var(--bg-2);overflow:hidden}
+.g-cb b{display:block;height:100%;border-radius:99px}
+.g-empty-s{font-size:13px;color:var(--muted)}
+.g-day{font-size:11px;letter-spacing:.14em;color:var(--muted);font-weight:700;padding:6px 2px 0}
+.g-item{background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.g-item.open{border-color:rgba(34,211,238,.5)}
+.g-row{width:100%;display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:10px;background:transparent;border:0;text-align:left;cursor:pointer}
+.g-th{width:44px;height:44px;border-radius:11px;overflow:hidden;background:var(--bg-2);display:grid;place-items:center;border:1px solid var(--line)}
+.g-th img{width:100%;height:100%;object-fit:cover}
+.g-nop{font-size:9px;color:var(--dim);text-align:center}
+.g-mid{min-width:0;display:flex;flex-direction:column;gap:2px}
+.g-mid strong{font-size:14.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.g-mid span{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:flex;align-items:center;gap:6px}
+.g-amt{font-family:var(--f-mono);font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.g-det{padding:0 12px 12px;display:flex;flex-direction:column;gap:10px;font-size:13.5px}
+.g-det p{margin:0}
+.g-det .muted{color:var(--muted)}
+.g-big{width:100%;max-height:420px;object-fit:contain;border-radius:12px;background:#000}
+.btn.danger{color:var(--danger);border-color:rgba(255,93,115,.4)}
+.g-form{display:flex;flex-direction:column;gap:12px}
+.g-prev{border-radius:14px;border:1px dashed var(--line);background:var(--bg-2);min-height:120px;display:grid;place-items:center;overflow:hidden;color:var(--muted);font-size:13px}
+.g-prev img{width:100%;max-height:300px;object-fit:contain;display:block}
+.g-chips{display:flex;flex-wrap:wrap;gap:6px}
+.g-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;border-radius:99px;padding:7px 11px;font-size:12.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.g-chip[aria-pressed="true"]{background:var(--glass-2);color:var(--fg);border-color:var(--cyan)}
+.field textarea,.field select{width:100%;background:var(--bg-2);border:1px solid var(--line);border-radius:12px;padding:12px;color:var(--fg);font:inherit;font-size:16px;resize:vertical}
+.g-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.g-two .field{min-width:0}
+.g-st{font-size:12.5px;color:var(--cyan)}
+.g-err{font-size:13px;color:var(--danger)}
+.g-filt{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;color:var(--cyan)}
+.g-filt button{background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font-size:12.5px}
+
 /* Nav */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,transparent,rgba(4,7,11,.92) 30%)}
-.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:rgba(14,20,28,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:6px}
+.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:rgba(14,20,28,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:6px}
 .navbtn{border:0;background:transparent;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
 .navbtn svg{width:22px;height:22px;stroke:currentColor}
 .navbtn[aria-current="page"]{background:var(--grad);color:#fff;box-shadow:0 8px 24px -10px rgba(34,211,238,.8)}
@@ -184,6 +237,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   <defs>
     <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#1ee68a"/></linearGradient>
   </defs>
+  <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-work" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
   <symbol id="i-cup" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17M8 2v3M12 2v3"/></symbol>
@@ -285,6 +339,48 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     </div>
   </section>
 
+  <!-- GASTOS -->
+  <section class="view" id="v-gastos" hidden>
+    <div class="g-hero">
+      <div class="g-mrow"><button type="button" id="gPrevM" aria-label="Mês anterior">‹</button><span class="g-month" id="gMonth">novembro 2026</span><button type="button" id="gNextM" aria-label="Próximo mês">›</button></div>
+      <div class="lbl" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.8)">Gasto no mês</div>
+      <div class="g-total" id="gTotal">R$ 0,00</div>
+      <div class="g-sub" id="gSub">0 notas</div>
+    </div>
+    <div class="g-actions">
+      <button class="btn primary" type="button" id="gNew">+ Novo gasto</button>
+      <button class="btn" type="button" id="gExport" style="width:auto;flex:none">Exportar</button>
+    </div>
+
+    <div class="card g-form" id="gForm" hidden>
+      <h2 id="gFormT">Novo gasto</h2>
+      <div class="g-prev" id="gPrev"><span>Sem foto</span></div>
+      <div class="row">
+        <button class="btn" type="button" id="gPick">Foto da nota</button>
+        <button class="btn primary" type="button" id="gOcr" disabled>Ler valor da foto</button>
+      </div>
+      <button class="btn ghost" type="button" id="gPhotoDel" hidden>Remover foto</button>
+      <input type="file" id="gFile" accept="image/*" hidden>
+      <div class="g-st" id="gOcrSt" hidden></div>
+      <div class="g-two">
+        <div class="field"><label for="gVal">Valor (R$)</label><input id="gVal" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off"></div>
+        <div class="field"><label for="gDate">Data</label><input id="gDate" type="date"></div>
+      </div>
+      <div class="field"><label>Categoria</label><div class="g-chips" id="gChips"></div></div>
+      <div class="field"><label for="gPlace">Onde foi</label><input id="gPlace" type="text" placeholder="Ex.: Mercado Bom Preço" autocomplete="off"></div>
+      <div class="field"><label for="gNote">Anotação</label><textarea id="gNote" rows="3" placeholder="Com o que foi o gasto? Ex.: compras da semana, presente da namorada"></textarea></div>
+      <div class="g-err" id="gErr" hidden></div>
+      <div class="row"><button class="btn ghost" type="button" id="gCancel">Cancelar</button><button class="btn primary" type="button" id="gSave">Salvar gasto</button></div>
+    </div>
+
+    <div class="card">
+      <h2>Por categoria</h2>
+      <div class="g-cats" id="gCats"></div>
+    </div>
+    <div class="g-filt" id="gFilt" hidden><span id="gFiltTxt"></span><button type="button" id="gFiltX">Mostrar todas</button></div>
+    <ul class="list" id="gList"></ul>
+  </section>
+
   <!-- PERFIL -->
   <section class="view" id="v-perfil" hidden>
     <div class="card pf">
@@ -315,6 +411,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   <div class="navin">
     <button class="navbtn" type="button" data-v="hoje" aria-current="page"><svg><use href="#i-home"/></svg>Hoje</button>
     <button class="navbtn" type="button" data-v="prog"><svg><use href="#i-chart"/></svg>Progresso</button>
+    <button class="navbtn" type="button" data-v="gastos"><svg><use href="#i-receipt"/></svg>Gastos</button>
     <button class="navbtn" type="button" data-v="perfil"><svg><use href="#i-user"/></svg>Perfil</button>
   </div>
 </nav>
@@ -497,7 +594,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   // Abas
   var navs=document.querySelectorAll(".navbtn");
   function show(v){
-    ["hoje","prog","perfil"].forEach(function(x){$("v-"+x).hidden=(x!==v);});
+    ["hoje","prog","gastos","perfil"].forEach(function(x){$("v-"+x).hidden=(x!==v);});
     navs.forEach(function(n){if(n.dataset.v===v)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");});
     try{window.scrollTo(0,0);}catch(e){}
   }
@@ -545,6 +642,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   document.addEventListener("visibilitychange",function(){if(!document.hidden)render();});
 })();
 </script>
+<script src="gastos.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
 </html>
