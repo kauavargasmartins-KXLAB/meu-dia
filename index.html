@@ -167,6 +167,13 @@ h2{font-family:var(--f-display);font-weight:700;font-size:16px;margin:0;letter-s
 
 [hidden]{display:none!important}
 .btn:disabled{opacity:.45;cursor:default}
+.mis.fail{border-color:rgba(255,93,115,.35);background:rgba(255,93,115,.06)}
+.mis.fail strong{color:var(--muted)}
+.mis.fail .ico{background:rgba(255,93,115,.15)}
+.mis.soon{opacity:.6}
+.chk[aria-disabled="true"]{opacity:.35;cursor:not-allowed}
+.mid .tm .pen{color:var(--danger);margin-left:4px}
+.mid .tm .soon{color:var(--muted);margin-left:4px}
 /* Gastos */
 .g-hero{border-radius:22px;padding:18px;background:linear-gradient(135deg,#0b1f3d 0%,#0a3b4a 55%,#0c5a3c 100%);border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .g-hero::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,rgba(255,255,255,.04) 0 2px,transparent 2px 14px);pointer-events:none}
@@ -237,6 +244,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   <defs>
     <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f8cff"/><stop offset="1" stop-color="#1ee68a"/></linearGradient>
   </defs>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></symbol>
   <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></symbol>
   <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
   <symbol id="i-work" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></symbol>
@@ -399,7 +407,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     <div class="card">
       <h2>Como funciona o jogo</h2>
       <div class="note" style="text-align:left;font-size:13.5px;line-height:1.55">
-        Cada bloco da rotina é uma missão. Missão comum vale <b style="color:var(--green)">10 XP</b>. As missões-chefe (treino, leitura e luz apagada) valem <b style="color:var(--green)">30 XP</b>. Fechar 100% do dia dá <b style="color:var(--green)">+50 XP</b> de bônus. A sequência conta os dias úteis seguidos em que você cumpriu as 3 missões-chefe. Fim de semana não quebra a sequência.
+        Cada bloco da rotina é uma missão. Ela só abre no horário de início e fecha <b>1 hora depois do fim</b> (a luz apagada fecha às 23:59).<br><br>
+        Missão comum: <b style="color:var(--green)">+10 XP</b> se cumprir, <b style="color:var(--danger)">−8 XP</b> se falhar.<br>
+        Missão-chefe (treino, leitura, luz apagada): <b style="color:var(--green)">+30 XP</b> ou <b style="color:var(--danger)">−25 XP</b>.<br>
+        Dia 100%: <b style="color:var(--green)">+50 XP</b> de bônus.<br><br>
+        Cada patente custa mais que a anterior. Se o XP cair abaixo do mínimo da sua patente, você é <b style="color:var(--danger)">rebaixado</b>. Fim de semana não conta nem desconta.
       </div>
     </div>
     <button class="btn ghost" type="button" id="reset">Limpar marcações de hoje</button>
@@ -432,9 +444,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     {id:"sleep",s:"23:00",e:"23:30",n:"Luz apagada 23:00",d:"Missão-chefe. 8h30 de cama.",i:"moon",boss:1}
   ];
   B.forEach(function(b){b.sm=toM(b.s);b.em=toM(b.e);b.xp=b.boss?30:10;});
-  var BOSS=["train","read","sleep"], BONUS=50, PER_LVL=250;
+  var BOSS=["train","read","sleep"], BONUS=50, PEN_N=8, PEN_B=25, GRACE=60, MAXLV=10;
+  function T(n){return 200*n*(n-1);}
+  function levelOf(x){var n=1;while(n<MAXLV&&x>=T(n+1))n++;return n;}
   var RANKS=["Recruta","Soldado","Cabo","Sargento","Tenente","Capitão","Major","Coronel","General","Lenda"];
-  var S_CHECK="rotina-checks-v1", S_NAME="rotina-nome", S_PHOTO="rotina-foto";
+  var S_CHECK="rotina-checks-v1", S_NAME="rotina-nome", S_PHOTO="rotina-foto", S_START="rotina-inicio", S_LVL="rotina-ultimo-nivel";
   var DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
   var filter="pend";
 
@@ -449,8 +463,27 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
   var data={}; try{data=JSON.parse(get(S_CHECK,"{}"))||{};}catch(e){data={};}
   function checks(k){return data[k]||[];}
-  function dayXP(c){var x=0;B.forEach(function(b){if(c.indexOf(b.id)>=0)x+=b.xp;});if(c.length>=B.length)x+=BONUS;return x;}
-  function totalXP(){var t=0;Object.keys(data).forEach(function(k){t+=dayXP(data[k]);});return t;}
+  var START=get(S_START,null); if(!START){var tm=new Date();tm.setDate(tm.getDate()+1);START=dkey(tm); set(S_START,START);}
+  function lockM(b){return Math.min(b.em+GRACE,1439);}
+  function nowM(){var n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60;}
+  function stateOf(b,k){
+    var c=checks(k), nk=dkey(new Date()), m=nowM();
+    if(c.indexOf(b.id)>=0)return "done";
+    if(k<START)return "none";
+    if(k<nk)return "fail";
+    if(k>nk)return "soon";
+    if(m>=lockM(b))return "fail";
+    if(m<b.sm)return "soon";
+    return "open";
+  }
+  function pen(b){return b.boss?PEN_B:PEN_N;}
+  function dayXP(k){var x=0,all=true;B.forEach(function(b){var st=stateOf(b,k);if(st==="done")x+=b.xp;else{all=false;if(st==="fail")x-=pen(b);}});if(all)x+=BONUS;return x;}
+  function totalXP(){
+    var t=0,d=new Date(START+"T12:00:00"),end=dkey(new Date());
+    Object.keys(data).forEach(function(k){if(k<START&&isWD(new Date(k+"T12:00:00")))t+=dayXP(k);});
+    for(var g=0;g<3000;g++){var k=dkey(d);if(k>end)break;if(isWD(d))t+=dayXP(k);d.setDate(d.getDate()+1);}
+    return Math.max(0,t);
+  }
   function bossDone(c){return BOSS.every(function(x){return c.indexOf(x)>=0;});}
 
   var $=function(id){return document.getElementById(id);};
@@ -459,12 +492,16 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
   function toggle(id){
     var k=dkey(new Date()), a=checks(k).slice(), i=a.indexOf(id), b=B.filter(function(x){return x.id===id;})[0];
-    var lvBefore=Math.floor(totalXP()/PER_LVL);
+    var st=stateOf(b,k);
+    if(st==="soon"){toast("Essa missão só abre às <b>"+b.s+"</b>");return;}
+    if(st==="fail"){toast("Prazo encerrado. <b>−"+pen(b)+" XP</b>");return;}
+    if(st==="done"&&nowM()>=lockM(b)){toast("Missão já fechada");return;}
+    var lvBefore=levelOf(totalXP());
     if(i>=0)a.splice(i,1);else a.push(id);
     data[k]=a; set(S_CHECK,JSON.stringify(data));
     if(i<0){
-      var lvAfter=Math.floor(totalXP()/PER_LVL);
-      if(lvAfter>lvBefore) toast("Subiu de nível! Agora você é <b>"+RANKS[Math.min(lvAfter,RANKS.length-1)]+"</b>");
+      var lvAfter=levelOf(totalXP());
+      if(lvAfter>lvBefore){set(S_LVL,String(lvAfter));toast("Promovido! Agora você é <b>"+RANKS[lvAfter-1]+"</b>");}
       else if(a.length===B.length) toast("Dia 100% completo! <b>+"+(b.xp+BONUS)+" XP</b>");
       else toast("Missão cumprida: "+esc(b.n)+" <b>+"+b.xp+" XP</b>");
       if(navigator.vibrate){try{navigator.vibrate(18);}catch(e){}}
@@ -502,9 +539,13 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     $("clock").textContent=pad(h)+":"+pad(now.getMinutes());
     $("hello").textContent=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
 
-    var txp=totalXP(), lvl=Math.floor(txp/PER_LVL)+1, rk=RANKS[Math.min(lvl-1,RANKS.length-1)];
+    var txp=totalXP(), lvl=levelOf(txp), rk=RANKS[lvl-1];
+    var lastL=parseInt(get(S_LVL,"0"),10)||0;
+    if(lastL&&lvl<lastL)toast("Rebaixado para <b>"+rk+"</b>. Recupere o XP perdido.");
+    if(lvl!==lastL)set(S_LVL,String(lvl));
     $("lvlNum").textContent=lvl; $("lvlName").textContent=rk; $("rankTxt").textContent=rk+" · "+txp+" XP"; $("lvlTag").textContent="Nv "+lvl;
-    var into=txp%PER_LVL; $("xpNum").textContent=into+" / "+PER_LVL+" XP"; $("xpBar").style.width=(into/PER_LVL*100)+"%";
+    if(lvl>=MAXLV){$("xpNum").textContent=txp+" XP · patente máxima";$("xpBar").style.width="100%";}
+    else{var lo=T(lvl),hi=T(lvl+1);$("xpNum").textContent=(txp-lo)+" / "+(hi-lo)+" XP para "+RANKS[lvl];$("xpBar").style.width=((txp-lo)/(hi-lo)*100)+"%";}
 
     var c=wd?checks(k):[], done=c.length, pct=Math.round(done/B.length*100);
     $("pct").textContent=wd?pct:"—";
@@ -514,8 +555,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     var toBed=23*60-m; if(toBed<0)toBed+=1440;
     $("bedChip").textContent=toBed<=1?"Hora da luz apagada":"Luz apagada em "+fmt(toBed);
     $("stStreak").textContent=streak(now);
-    $("stToday").textContent=wd?dayXP(c):0;
-    $("stLeft").textContent=wd?(B.length-done):0;
+    var dx=wd?dayXP(k):0; $("stToday").textContent=(dx>0?"+":"")+dx;
+    $("stLeft").textContent=wd?B.filter(function(b){var s2=stateOf(b,k);return s2==="open"||s2==="soon";}).length:0;
 
     // Agora
     var cur=null,next=null;
@@ -541,14 +582,16 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     else if(!shown.length){list.innerHTML='<li class="empty">'+(filter==="pend"?"Nada faltando. Dia 100% completo.":"Nenhuma missão concluída ainda. Comece pela que está acontecendo agora.")+'</li>';}
     shown.forEach(function(b){
       if(!wd)return;
-      var d=c.indexOf(b.id)>=0, late=!d&&m>=b.em;
+      var st=stateOf(b,k), d=st==="done", late=st==="open"&&m>=b.em;
+      var lk=lockM(b), info=st==="fail"?'<span class="pen">falhou −'+pen(b)+' XP</span>':st==="soon"?'<span class="soon">abre às '+b.s+'</span>':st==="open"?(late?'<span class="pen">fecha às '+pad(Math.floor(lk/60))+':'+pad(Math.floor(lk%60))+'</span>':'<span class="xpv">+'+b.xp+' / −'+pen(b)+' XP</span>'):'<span class="xpv">+'+b.xp+' XP</span>';
       var li=document.createElement("li");
-      li.className="mis"+(d?" done":"")+(cur===b?" cur":"")+(late?" late":"");
-      li.innerHTML='<div class="ico"><svg><use href="#i-'+b.i+'"/></svg></div><div class="mid"><strong>'+esc(b.n)+'</strong><span class="tm">'+b.s+"–"+b.e+(late?" · atrasada":"")+'<span class="xpv">+'+b.xp+' XP</span>'+(b.boss?'<span class="boss">chefe</span>':'')+'</span></div>';
+      li.className="mis "+st+(cur===b?" cur":"")+(late?" late":"");
+      li.innerHTML='<div class="ico"><svg><use href="#i-'+(st==="fail"?"x":b.i)+'"/></svg></div><div class="mid"><strong>'+esc(b.n)+'</strong><span class="tm">'+b.s+"–"+b.e+' '+info+(b.boss?'<span class="boss">chefe</span>':'')+'</span></div>';
       var bt=document.createElement("button");
       bt.type="button";bt.className="chk";bt.id="chk-"+b.id;
       bt.setAttribute("aria-pressed",d?"true":"false");
       bt.setAttribute("aria-label",(d?"Desmarcar ":"Concluir ")+b.n);
+      if(st==="fail"||st==="soon"||(d&&m>=lk))bt.setAttribute("aria-disabled","true");
       bt.innerHTML='<svg><use href="#i-check"/></svg>';
       bt.addEventListener("click",function(){toggle(b.id);});
       li.appendChild(bt); list.appendChild(li);
@@ -588,7 +631,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     BD.forEach(function(x){if(x.ok)on++;var e=document.createElement("div");e.className="bdg"+(x.ok?" on":"");e.innerHTML='<div class="bi"><svg><use href="#i-'+x.i+'"/></svg></div><div><b>'+x.n+'</b><span>'+x.d+'</span></div>';bg.appendChild(e);});
     $("bdgCount").textContent=on+"/"+BD.length;
     var rr=$("ranks"); rr.innerHTML="";
-    RANKS.forEach(function(r,ix){var e=document.createElement("div");if(ix===Math.min(lvl-1,RANKS.length-1))e.className="me";e.innerHTML="<span>Nv "+(ix+1)+" · "+r+"</span><span>"+(ix*PER_LVL)+" XP</span>";rr.appendChild(e);});
+    RANKS.forEach(function(r,ix){var e=document.createElement("div");if(ix===lvl-1)e.className="me";e.innerHTML="<span>Nv "+(ix+1)+" · "+r+"</span><span>"+T(ix+1).toLocaleString("pt-BR")+" XP</span>";rr.appendChild(e);});
   }
 
   // Abas
