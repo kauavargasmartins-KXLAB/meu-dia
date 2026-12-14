@@ -270,11 +270,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
 <div class="wrap">
   <header>
-    <button class="avatar" id="avatarBtn" type="button" aria-label="Trocar foto de perfil"><span id="avatar">K</span><em id="lvlTag">Nv 1</em></button>
+    <button class="avatar" id="avatarBtn" type="button" aria-label="Trocar foto de perfil"><span id="avatar">K</span></button>
     <div class="who">
       <div class="hello" id="hello">Bom dia</div>
       <div class="name" id="nameTxt">Seu nome</div>
-      <div class="rank" id="rankTxt">Recruta</div>
+      <div class="rank" id="rankTxt"></div>
     </div>
     <div class="clockpill" id="clock">11:44</div>
   </header>
@@ -285,25 +285,21 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       <div>
         <div class="lbl">Progresso de hoje</div>
         <div class="pct"><span id="pct">0</span><small>%</small></div>
-        <div class="sub" id="pctSub">0 de 10 missões concluídas</div>
+        <div class="sub" id="pctSub">0 de 9 tarefas concluídas</div>
         <div class="chip" id="bedChip">Luz apagada em 11h16</div>
       </div>
       <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
         <circle class="trk" cx="60" cy="60" r="50"/>
         <circle class="val" id="ringVal" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
-        <text x="60" y="66" text-anchor="middle" id="ringTxt">0/10</text>
+        <text x="60" y="66" text-anchor="middle" id="ringTxt">0/9</text>
       </svg>
     </div>
 
-    <div class="xp">
-      <div class="xp-top"><div class="lvl">Nível <b id="lvlNum">1</b> · <span id="lvlName">Recruta</span></div><div class="xpnum" id="xpNum">0 / 250 XP</div></div>
-      <div class="xpbar"><i id="xpBar"></i></div>
-    </div>
 
     <div class="stats">
       <div class="stat"><svg style="stroke:#ff9d4d"><use href="#i-fire"/></svg><b id="stStreak">0</b><span>dias seguidos</span></div>
-      <div class="stat"><svg style="stroke:var(--green)"><use href="#i-bolt"/></svg><b id="stToday">0</b><span>XP hoje</span></div>
-      <div class="stat"><svg style="stroke:var(--cyan)"><use href="#i-target"/></svg><b id="stLeft">10</b><span>faltando</span></div>
+      <div class="stat"><svg style="stroke:var(--green);stroke-width:3"><use href="#i-check"/></svg><b id="stToday">0</b><span>feitas hoje</span></div>
+      <div class="stat"><svg style="stroke:var(--cyan)"><use href="#i-target"/></svg><b id="stLeft">9</b><span>faltando</span></div>
     </div>
 
     <div class="now">
@@ -316,8 +312,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     </div>
 
     <div class="sec-head">
-      <h2>Missões</h2>
-      <div class="seg" role="group" aria-label="Filtro de missões">
+      <h2>Rotina</h2>
+      <div class="seg" role="group" aria-label="Filtro de tarefas">
         <button type="button" id="f-pend" aria-pressed="true">Faltando</button>
         <button type="button" id="f-done" aria-pressed="false">Feitas</button>
         <button type="button" id="f-all" aria-pressed="false">Todas</button>
@@ -336,14 +332,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       <div class="stat"><svg style="stroke:var(--green)"><use href="#i-gym"/></svg><b id="wTrain">0/5</b><span>treinos</span></div>
       <div class="stat"><svg style="stroke:var(--cyan)"><use href="#i-book"/></svg><b id="wRead">0/5</b><span>leituras</span></div>
       <div class="stat"><svg style="stroke:var(--blue)"><use href="#i-moon"/></svg><b id="wSleep">0/5</b><span>noites 23:00</span></div>
-    </div>
-    <div class="card">
-      <div class="sec-head"><h2>Conquistas</h2><span class="xpnum" id="bdgCount">0/8</span></div>
-      <div class="badges" id="badges"></div>
-    </div>
-    <div class="card">
-      <h2>Patentes</h2>
-      <div class="ranks" id="ranks"></div>
     </div>
   </section>
 
@@ -404,16 +392,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       </div>
       <button class="btn" type="button" id="nameSave">Salvar nome</button>
     </div>
-    <div class="card">
-      <h2>Como funciona o jogo</h2>
-      <div class="note" style="text-align:left;font-size:13.5px;line-height:1.55">
-        Cada bloco da rotina é uma missão. Ela só abre no horário de início e fecha <b>1 hora depois do fim</b> (a luz apagada fecha às 23:59).<br><br>
-        Missão comum: <b style="color:var(--green)">+10 XP</b> se cumprir, <b style="color:var(--danger)">−8 XP</b> se falhar.<br>
-        Missão-chefe (treino, leitura, luz apagada): <b style="color:var(--green)">+30 XP</b> ou <b style="color:var(--danger)">−25 XP</b>.<br>
-        Dia 100%: <b style="color:var(--green)">+50 XP</b> de bônus.<br><br>
-        Cada patente custa mais que a anterior. Se o XP cair abaixo do mínimo da sua patente, você é <b style="color:var(--danger)">rebaixado</b>. Fim de semana não conta nem desconta.
-      </div>
-    </div>
     <button class="btn ghost" type="button" id="reset">Limpar marcações de hoje</button>
     <div class="note">Seus dados ficam salvos só neste aparelho.</div>
   </section>
@@ -435,20 +413,17 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     {id:"wake",s:"07:30",e:"08:00",n:"Acordar 07:30",d:"Luz do sol, água, café da manhã. Sem notebook.",i:"sun"},
     {id:"work",s:"08:00",e:"17:00",n:"Trabalho",d:"Café só até as 14:00.",i:"work"},
     {id:"decomp",s:"17:00",e:"18:00",n:"Descompressão",d:"Lanche pré-treino e respirar.",i:"cup"},
-    {id:"train",s:"18:00",e:"19:00",n:"Treino",d:"Missão-chefe. Sem negociar.",i:"gym",boss:1},
+    {id:"train",s:"18:00",e:"19:00",n:"Treino",d:"Sem negociar.",i:"gym"},
     {id:"dinner",s:"19:00",e:"19:45",n:"Banho + jantar",d:"Jantar leve ajuda o sono.",i:"food"},
     {id:"game",s:"19:45",e:"21:15",n:"Videogame",d:"Fim às 21:15. Alarme às 21:05.",i:"game"},
     {id:"plan",s:"21:15",e:"21:30",n:"Planejar amanhã",d:"3 tarefas de amanhã e luzes mais baixas.",i:"plan"},
-    {id:"gf",s:"21:30",e:"22:15",n:"Conversa com a namorada",d:"Prefira ligação, com modo noturno.",i:"chat"},
-    {id:"read",s:"22:15",e:"23:00",n:"Leitura",d:"Missão-chefe. Já no quarto.",i:"book",boss:1},
-    {id:"sleep",s:"23:00",e:"23:30",n:"Luz apagada 23:00",d:"Missão-chefe. 8h30 de cama.",i:"moon",boss:1}
+    {id:"read",s:"22:15",e:"23:00",n:"Leitura",d:"Já no quarto.",i:"book"},
+    {id:"sleep",s:"23:00",e:"23:30",n:"Luz apagada 23:00",d:"8h30 de cama.",i:"moon"}
   ];
-  B.forEach(function(b){b.sm=toM(b.s);b.em=toM(b.e);b.xp=b.boss?30:10;});
-  var BOSS=["train","read","sleep"], BONUS=50, PEN_N=8, PEN_B=25, GRACE=60, MAXLV=10;
-  function T(n){return 200*n*(n-1);}
-  function levelOf(x){var n=1;while(n<MAXLV&&x>=T(n+1))n++;return n;}
-  var RANKS=["Recruta","Soldado","Cabo","Sargento","Tenente","Capitão","Major","Coronel","General","Lenda"];
-  var S_CHECK="rotina-checks-v1", S_NAME="rotina-nome", S_PHOTO="rotina-foto", S_START="rotina-inicio", S_LVL="rotina-ultimo-nivel";
+  B.forEach(function(b){b.sm=toM(b.s);b.em=toM(b.e);});
+  var IDS=B.map(function(b){return b.id;});
+  var KEY=["train","read","sleep"];
+  var S_CHECK="rotina-checks-v1", S_NAME="rotina-nome", S_PHOTO="rotina-foto";
   var DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
   var filter="pend";
 
@@ -462,48 +437,21 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
   var data={}; try{data=JSON.parse(get(S_CHECK,"{}"))||{};}catch(e){data={};}
-  function checks(k){return data[k]||[];}
-  var START=get(S_START,null); if(!START){var tm=new Date();tm.setDate(tm.getDate()+1);START=dkey(tm); set(S_START,START);}
-  function lockM(b){return Math.min(b.em+GRACE,1439);}
-  function nowM(){var n=new Date();return n.getHours()*60+n.getMinutes()+n.getSeconds()/60;}
-  function stateOf(b,k){
-    var c=checks(k), nk=dkey(new Date()), m=nowM();
-    if(c.indexOf(b.id)>=0)return "done";
-    if(k<START)return "none";
-    if(k<nk)return "fail";
-    if(k>nk)return "soon";
-    if(m>=lockM(b))return "fail";
-    if(m<b.sm)return "soon";
-    return "open";
-  }
-  function pen(b){return b.boss?PEN_B:PEN_N;}
-  function dayXP(k){var x=0,all=true;B.forEach(function(b){var st=stateOf(b,k);if(st==="done")x+=b.xp;else{all=false;if(st==="fail")x-=pen(b);}});if(all)x+=BONUS;return x;}
-  function totalXP(){
-    var t=0,d=new Date(START+"T12:00:00"),end=dkey(new Date());
-    Object.keys(data).forEach(function(k){if(k<START&&isWD(new Date(k+"T12:00:00")))t+=dayXP(k);});
-    for(var g=0;g<3000;g++){var k=dkey(d);if(k>end)break;if(isWD(d))t+=dayXP(k);d.setDate(d.getDate()+1);}
-    return Math.max(0,t);
-  }
-  function bossDone(c){return BOSS.every(function(x){return c.indexOf(x)>=0;});}
+  // Só conta tarefas que existem na rotina atual (ignora marcações antigas removidas)
+  function checks(k){return (data[k]||[]).filter(function(x){return IDS.indexOf(x)>=0;});}
+  function keyDone(c){return KEY.every(function(x){return c.indexOf(x)>=0;});}
 
   var $=function(id){return document.getElementById(id);};
   var toastT;
   function toast(html){var t=$("toast");t.innerHTML=html;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("show");},2200);}
 
   function toggle(id){
-    var k=dkey(new Date()), a=checks(k).slice(), i=a.indexOf(id), b=B.filter(function(x){return x.id===id;})[0];
-    var st=stateOf(b,k);
-    if(st==="soon"){toast("Essa missão só abre às <b>"+b.s+"</b>");return;}
-    if(st==="fail"){toast("Prazo encerrado. <b>−"+pen(b)+" XP</b>");return;}
-    if(st==="done"&&nowM()>=lockM(b)){toast("Missão já fechada");return;}
-    var lvBefore=levelOf(totalXP());
+    var k=dkey(new Date()), a=checks(k), i=a.indexOf(id), b=B.filter(function(x){return x.id===id;})[0];
     if(i>=0)a.splice(i,1);else a.push(id);
     data[k]=a; set(S_CHECK,JSON.stringify(data));
     if(i<0){
-      var lvAfter=levelOf(totalXP());
-      if(lvAfter>lvBefore){set(S_LVL,String(lvAfter));toast("Promovido! Agora você é <b>"+RANKS[lvAfter-1]+"</b>");}
-      else if(a.length===B.length) toast("Dia 100% completo! <b>+"+(b.xp+BONUS)+" XP</b>");
-      else toast("Missão cumprida: "+esc(b.n)+" <b>+"+b.xp+" XP</b>");
+      if(a.length===B.length) toast("Dia 100% completo!");
+      else toast("Feito: "+esc(b.n));
       if(navigator.vibrate){try{navigator.vibrate(18);}catch(e){}}
     }
     render();
@@ -512,7 +460,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   function streak(now){
     var n=0,d=new Date(now),first=true;
     for(var g=0;g<370;g++){
-      if(isWD(d)){var full=bossDone(checks(dkey(d)));if(full)n++;else if(!first)break;first=false;}
+      if(isWD(d)){var full=keyDone(checks(dkey(d)));if(full)n++;else if(!first)break;first=false;}
       d.setDate(d.getDate()-1);
     }
     return n;
@@ -538,25 +486,18 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     var h=now.getHours();
     $("clock").textContent=pad(h)+":"+pad(now.getMinutes());
     $("hello").textContent=h<12?"Bom dia":h<18?"Boa tarde":"Boa noite";
-
-    var txp=totalXP(), lvl=levelOf(txp), rk=RANKS[lvl-1];
-    var lastL=parseInt(get(S_LVL,"0"),10)||0;
-    if(lastL&&lvl<lastL)toast("Rebaixado para <b>"+rk+"</b>. Recupere o XP perdido.");
-    if(lvl!==lastL)set(S_LVL,String(lvl));
-    $("lvlNum").textContent=lvl; $("lvlName").textContent=rk; $("rankTxt").textContent=rk+" · "+txp+" XP"; $("lvlTag").textContent="Nv "+lvl;
-    if(lvl>=MAXLV){$("xpNum").textContent=txp+" XP · patente máxima";$("xpBar").style.width="100%";}
-    else{var lo=T(lvl),hi=T(lvl+1);$("xpNum").textContent=(txp-lo)+" / "+(hi-lo)+" XP para "+RANKS[lvl];$("xpBar").style.width=((txp-lo)/(hi-lo)*100)+"%";}
+    try{$("rankTxt").textContent=now.toLocaleDateString("pt-BR",{weekday:"long",day:"numeric",month:"long"});}catch(e){$("rankTxt").textContent="";}
 
     var c=wd?checks(k):[], done=c.length, pct=Math.round(done/B.length*100);
     $("pct").textContent=wd?pct:"—";
-    $("pctSub").textContent=wd?(done+" de "+B.length+" missões concluídas"):"Fim de semana: dia livre";
+    $("pctSub").textContent=wd?(done+" de "+B.length+" tarefas concluídas"):"Fim de semana: dia livre";
     $("ringVal").style.strokeDashoffset=(314.16*(1-(wd?done/B.length:0))).toFixed(1);
     $("ringTxt").textContent=wd?(done+"/"+B.length):"livre";
     var toBed=23*60-m; if(toBed<0)toBed+=1440;
     $("bedChip").textContent=toBed<=1?"Hora da luz apagada":"Luz apagada em "+fmt(toBed);
     $("stStreak").textContent=streak(now);
-    var dx=wd?dayXP(k):0; $("stToday").textContent=(dx>0?"+":"")+dx;
-    $("stLeft").textContent=wd?B.filter(function(b){var s2=stateOf(b,k);return s2==="open"||s2==="soon";}).length:0;
+    $("stToday").textContent=wd?done:0;
+    $("stLeft").textContent=wd?(B.length-done):0;
 
     // Agora
     var cur=null,next=null;
@@ -571,27 +512,26 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     }else{
       $("nowBar").style.width="0%";
       if(!wd){$("nowEye").textContent="Fim de semana";$("nowTitle").textContent="Dia livre";$("nowSub").textContent="Só não acorde depois das 08:30.";$("nowLeft").innerHTML=now.getDay()===0?"Hoje: <b>luz apagada 23:00</b>":"";$("nowNext").innerHTML=now.getDay()===0?"Amanhã: <b>acordar 07:30</b>":"";}
+      else if(next&&next.id!=="wake"){$("nowEye").textContent="Intervalo";$("nowTitle").textContent="Tempo livre";$("nowSub").textContent="Aproveite. Depois vem "+next.n.toLowerCase()+".";$("nowLeft").innerHTML="Começa em <b>"+fmt(next.sm-m)+"</b>";$("nowNext").innerHTML="Depois: <b>"+esc(next.n)+"</b> às "+next.s;}
       else if(next){$("nowEye").textContent="Antes de começar";$("nowTitle").textContent="Ainda é hora de dormir";$("nowSub").textContent="Acordou cedo? Fique no escuro e sem celular.";$("nowLeft").innerHTML="Acordar em <b>"+fmt(next.sm-m)+"</b>";$("nowNext").innerHTML="";}
       else{$("nowEye").textContent="Depois das 23:30";$("nowTitle").textContent="Luz apagada";$("nowSub").textContent="Celular longe da cama. Amanhã: 07:30.";$("nowLeft").innerHTML="";$("nowNext").innerHTML="";}
     }
 
-    // Missões
+    // Rotina
     var list=$("list"); list.innerHTML="";
     var shown=B.filter(function(b){var d=c.indexOf(b.id)>=0;return filter==="all"||(filter==="done"?d:!d);});
-    if(!wd){list.innerHTML='<li class="empty">Fim de semana sem missões. Volte na segunda às 07:30.</li>';}
-    else if(!shown.length){list.innerHTML='<li class="empty">'+(filter==="pend"?"Nada faltando. Dia 100% completo.":"Nenhuma missão concluída ainda. Comece pela que está acontecendo agora.")+'</li>';}
+    if(!wd){list.innerHTML='<li class="empty">Fim de semana sem rotina. Volte na segunda às 07:30.</li>';}
+    else if(!shown.length){list.innerHTML='<li class="empty">'+(filter==="pend"?"Nada faltando. Dia 100% completo.":"Nenhuma tarefa concluída ainda. Comece pela que está acontecendo agora.")+'</li>';}
     shown.forEach(function(b){
       if(!wd)return;
-      var st=stateOf(b,k), d=st==="done", late=st==="open"&&m>=b.em;
-      var lk=lockM(b), info=st==="fail"?'<span class="pen">falhou −'+pen(b)+' XP</span>':st==="soon"?'<span class="soon">abre às '+b.s+'</span>':st==="open"?(late?'<span class="pen">fecha às '+pad(Math.floor(lk/60))+':'+pad(Math.floor(lk%60))+'</span>':'<span class="xpv">+'+b.xp+' / −'+pen(b)+' XP</span>'):'<span class="xpv">+'+b.xp+' XP</span>';
+      var d=c.indexOf(b.id)>=0;
       var li=document.createElement("li");
-      li.className="mis "+st+(cur===b?" cur":"")+(late?" late":"");
-      li.innerHTML='<div class="ico"><svg><use href="#i-'+(st==="fail"?"x":b.i)+'"/></svg></div><div class="mid"><strong>'+esc(b.n)+'</strong><span class="tm">'+b.s+"–"+b.e+' '+info+(b.boss?'<span class="boss">chefe</span>':'')+'</span></div>';
+      li.className="mis"+(d?" done":"")+(cur===b?" cur":"");
+      li.innerHTML='<div class="ico"><svg><use href="#i-'+b.i+'"/></svg></div><div class="mid"><strong>'+esc(b.n)+'</strong><span class="tm">'+b.s+"–"+b.e+'</span></div>';
       var bt=document.createElement("button");
       bt.type="button";bt.className="chk";bt.id="chk-"+b.id;
       bt.setAttribute("aria-pressed",d?"true":"false");
       bt.setAttribute("aria-label",(d?"Desmarcar ":"Concluir ")+b.n);
-      if(st==="fail"||st==="soon"||(d&&m>=lk))bt.setAttribute("aria-disabled","true");
       bt.innerHTML='<svg><use href="#i-check"/></svg>';
       bt.addEventListener("click",function(){toggle(b.id);});
       li.appendChild(bt); list.appendChild(li);
@@ -610,28 +550,6 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     }
     $("weekAvg").textContent="média "+(cnt?Math.round(sum/cnt):0)+"%";
     $("wTrain").textContent=tr+"/5"; $("wRead").textContent=rd+"/5"; $("wSleep").textContent=sl+"/5";
-
-    // Conquistas
-    var all=Object.keys(data).map(function(x){return data[x];});
-    var count=function(id){return all.filter(function(a){return a.indexOf(id)>=0;}).length;};
-    var perfect=all.filter(function(a){return a.length>=B.length;}).length;
-    var maxWeekPerfect=(function(){var full=0;for(var q=0;q<5;q++){var dd=new Date(mon);dd.setDate(mon.getDate()+q);if(checks(dkey(dd)).length>=B.length)full++;}return full;})();
-    var st=streak(now);
-    var BD=[
-      {n:"Primeiro passo",d:"Concluir 1 missão",ok:all.some(function(a){return a.length>0;}),i:"star"},
-      {n:"Dia perfeito",d:"Fechar um dia em 100%",ok:perfect>=1,i:"trophy"},
-      {n:"Máquina",d:"10 treinos feitos",ok:count("train")>=10,i:"gym"},
-      {n:"Leitor",d:"10 leituras feitas",ok:count("read")>=10,i:"book"},
-      {n:"Guardião do sono",d:"10 noites às 23:00",ok:count("sleep")>=10,i:"moon"},
-      {n:"Imparável",d:"Sequência de 5 dias",ok:st>=5,i:"fire"},
-      {n:"Semana perfeita",d:"5 dias 100% na semana",ok:maxWeekPerfect>=5,i:"shield"},
-      {n:"Tenente",d:"Chegar ao nível 5",ok:lvl>=5,i:"bolt"}
-    ];
-    var bg=$("badges"); bg.innerHTML=""; var on=0;
-    BD.forEach(function(x){if(x.ok)on++;var e=document.createElement("div");e.className="bdg"+(x.ok?" on":"");e.innerHTML='<div class="bi"><svg><use href="#i-'+x.i+'"/></svg></div><div><b>'+x.n+'</b><span>'+x.d+'</span></div>';bg.appendChild(e);});
-    $("bdgCount").textContent=on+"/"+BD.length;
-    var rr=$("ranks"); rr.innerHTML="";
-    RANKS.forEach(function(r,ix){var e=document.createElement("div");if(ix===lvl-1)e.className="me";e.innerHTML="<span>Nv "+(ix+1)+" · "+r+"</span><span>"+T(ix+1).toLocaleString("pt-BR")+" XP</span>";rr.appendChild(e);});
   }
 
   // Abas
