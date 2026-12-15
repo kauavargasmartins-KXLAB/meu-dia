@@ -3,18 +3,18 @@
   var S_D="dieta-v1", S_META="dieta-meta-v1";
   // Estimativas aproximadas (kcal / proteína). Plano v1 — 14/12/2026.
   var REF=[
-    {id:"cafe",h:"07:45",n:"Café da manhã",c:"3 ovos mexidos + 2 fatias de pão integral + 1 banana + café",k:440,p:25,
-      obs:"Você não tem o hábito: nas 2 primeiras semanas, pode comer metade.",t:["Iogurte natural + 40 g de aveia + 1 fruta","Tapioca (2 colheres de goma) com 2 ovos + 1 fruta"]},
-    {id:"almoco",h:"12:30",n:"Almoço",c:"150 g de frango grelhado (pesado pronto, ~200 g cru) + 200 g de arroz (5 colheres cheias) + salada à vontade + legumes + 1 colher de azeite",k:650,p:50,
-      t:["Peixe grelhado 180 g no lugar do frango","200 g de batata ou macarrão no lugar do arroz"]},
-    {id:"lanche",h:"15:30",n:"Lanche da tarde",c:"Iogurte natural + 30 g de aveia + 1 fruta + 1 colher de mel",k:290,p:12,
-      t:["Sanduíche de pão integral com frango desfiado","1 dose de whey batida com banana e leite"]},
+    {id:"cafe",h:"07:45",n:"Café da manhã",c:"3 ovos mexidos + 2 fatias de pão integral + 1 fruta (banana, manga ou kiwi) + café",k:440,p:25,
+      obs:"Você não tem o hábito: nas 2 primeiras semanas, pode comer metade (2 ovos + 1 pão + fruta).",t:["Tapioca (2 colheres de goma) com 2 ovos + 1 fruta","Vitamina de abacate: 200 ml de leite + 2 colheres de abacate + 1 colher de aveia + 2 ovos cozidos"]},
+    {id:"almoco",h:"12:30",n:"Almoço",c:"150 g de frango grelhado (pesado pronto, ~200 g cru) + 200 g de arroz (5 colheres cheias) + salada à vontade (alface, rúcula, tomate, cenoura ou beterraba) + brócolis + 1 colher de azeite",k:650,p:50,
+      t:["Peixe grelhado 180 g no lugar do frango","200 g de batata, macarrão ou 3 pedaços médios de mandioca no lugar do arroz"]},
+    {id:"lanche",h:"15:30",n:"Lanche da tarde",c:"Vitamina: 200 ml de leite + 1 banana + 30 g de aveia (bata no liquidificador)",k:320,p:11,
+      obs:"Iogurte entra aos poucos: troque a vitamina por ele 2 ou 3 vezes na semana até acostumar.",t:["Iogurte natural + 30 g de aveia + morangos + 1 colher de mel","Sanduíche de pão integral com frango desfiado, tomate e alface + 1 maçã"]},
     {id:"pre",h:"17:15",n:"Pré-treino",c:"1 pão francês + 1 colher de pasta de amendoim + 1 banana",k:300,p:9,
-      t:["Tapioca com banana","150 g de batata-doce + 2 ovos"]},
-    {id:"jantar",h:"19:15",n:"Jantar (pós-treino)",c:"150 g de carne pronta, ~200 g crua (patinho, alcatra ou churrasco magro) ou peixe + 250 g de arroz ou batata + legumes + 1 colher de azeite",k:700,p:45,
-      t:["150 g de frango grelhado no lugar da carne","250 g de macarrão cozido com carne moída magra"]},
-    {id:"ceia",h:"22:00",n:"Ceia (opcional)",c:"1 dose de whey ou 1 iogurte + 1 fruta",k:200,p:22,
-      obs:"Use nos dias em que a proteína ainda não bateu a meta.",t:["2 ovos cozidos + 1 fruta"]}
+      t:["Tapioca com banana","150 g de batata-doce + 2 ovos","1 maçã + 1 cacho pequeno de uva + 1 pão francês com 1 ovo"]},
+    {id:"jantar",h:"19:15",n:"Jantar (pós-treino)",c:"150 g de carne pronta, ~200 g crua (patinho, alcatra ou churrasco magro) ou peixe + 250 g de arroz, batata ou macarrão + brócolis, cenoura ou beterraba + 1 colher de azeite",k:700,p:45,
+      t:["150 g de frango grelhado no lugar da carne","250 g de macarrão cozido com carne moída magra e tomate"]},
+    {id:"ceia",h:"22:00",n:"Ceia (opcional)",c:"1 dose de whey com água ou leite + 1 fruta (morango, kiwi ou uva)",k:200,p:22,
+      obs:"Use nos dias em que a proteína ainda não bateu a meta.",t:["2 ovos cozidos + 1 fruta","1 iogurte natural + 1 fruta"]}
   ];
   var AGUA_META=12; // copos de 250 ml = 3 L
   window.DIETA_REF=REF;
