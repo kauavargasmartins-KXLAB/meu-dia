@@ -437,6 +437,11 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
   <!-- DIETA -->
   <section class="view" id="v-dieta" hidden>
+    <div class="r-box" id="dWait" hidden>
+      <b>Dieta em espera</b>
+      <p>O plano está pronto para consultar, mas nada é contado ainda: refeições, água e relatório só começam quando você iniciar.</p>
+      <button type="button" class="btn primary" id="dStart" style="margin-top:10px">Começar a dieta hoje</button>
+    </div>
     <div class="g-hero">
       <div class="lbl" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.8)">Proteína de hoje</div>
       <div class="g-total" id="dProt">0 g</div>
@@ -444,7 +449,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       <div class="d-bar"><i id="dProtBar"></i></div>
       <div class="g-sub"><b id="dKcal">0</b> kcal <span id="dKcalMeta"></span> · plano v2 (ganho de massa)</div>
     </div>
-    <div class="card">
+    <div class="card" id="dAguaCard">
       <div class="sec-head"><h2>Água</h2><span class="xpnum">meta 3 L</span></div>
       <div class="g-mrow"><button type="button" class="btn" id="dAguaMenos" style="width:56px" aria-label="Tirar 1 copo">−</button><b id="dAgua" style="font-family:var(--f-display);font-size:24px">0 L</b><button type="button" class="btn primary" id="dAguaMais" style="width:auto">+ 1 copo (250 ml)</button></div>
       <div class="nbar"><i id="dAguaBar"></i></div>

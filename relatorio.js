@@ -59,18 +59,22 @@
     // Medidas
     R.pC=pesoMedio(M,cur);R.pP=pesoMedio(M,prev);R.cC=cintUlt(M,cur[6]);R.cP=cintUlt(M,prev[6]);
     // Dieta
+    var ini=null;try{ini=localStorage.getItem("dieta-inicio");}catch(e){}
+    R.dWait=!ini||ini>cur[6];
+    if(R.dWait)D={}; else{var D2={};Object.keys(D).forEach(function(k){if(k>=ini)D2[k]=D[k];});D=D2;}
     var main=["cafe","almoco","lanche","pre","jantar"],ref=window.DIETA_REF||[],ok=0,pt=0,pd=0,ag=0,cr=0;
     cur.forEach(function(k){var x=D[k];if(!x)return;var n=main.filter(function(id){return (x.m||[]).indexOf(id)>=0;}).length;if(n>=4)ok++;var p=0;ref.forEach(function(r){if((x.m||[]).indexOf(r.id)>=0)p+=r.p;});if((x.m||[]).length){pt+=p;pd++;}ag+=x.agua||0;if(x.creat)cr++;});
     R.dOk=ok;R.prot=pd?Math.round(pt/pd):null;R.cr=cr;
     // Leitura e ajuste
     var meta=window.DietaMeta?window.DietaMeta():{kcal:2600,prot:130}, dP=(R.pC!=null&&R.pP!=null)?R.pC-R.pP:null, dC=(R.cC!=null&&R.cP!=null)?R.cC-R.cP:null;
     R.dP=dP;R.dC=dC;R.adj=0;
-    if(dP==null)R.leit="Registre pelo menos 1 pesagem nesta semana e na anterior para eu calcular o ajuste de calorias.";
+    if(R.dWait)R.leit="Dieta em espera: o ajuste de calorias começa quando você iniciar a dieta."+(dP!=null?" Peso médio "+sg(dP,1," kg")+" vs semana anterior.":"");
+    else if(dP==null)R.leit="Registre pelo menos 1 pesagem nesta semana e na anterior para eu calcular o ajuste de calorias.";
     else if(ok<4)R.leit="Antes de mexer nas calorias, siga a dieta em pelo menos 4 dias da semana. Por enquanto, mantenha ~"+meta.kcal+" kcal.";
     else if(dP<0.1){R.adj=200;R.leit="Peso parado ou caindo ("+sg(dP,1," kg")+"). Para ganhar massa, suba 200 kcal (ex.: +1 pão com pasta de amendoim no lanche).";}
     else if(dP>0.4||(dC!=null&&dC>1)){R.adj=-150;R.leit="Peso"+(dC!=null&&dC>1?" e cintura":"")+" subindo rápido ("+sg(dP,1," kg")+"). Reduza 150 kcal para ganhar menos gordura.";}
     else R.leit="Ritmo certo ("+sg(dP,1," kg")+" na média). Mantenha as calorias.";
-    R.magra=dP!=null&&dP>=0.05&&dP<=0.4&&(dC==null||dC<=0.5)&&up.length>down.length;
+    R.magra=!R.dWait&&dP!=null&&dP>=0.05&&dP<=0.4&&(dC==null||dC<=0.5)&&up.length>down.length;
     R.meta=meta;
     return R;
   }
@@ -86,7 +90,7 @@
     if(R.stuck.length)L.push("Estagnados há 3+ semanas: "+R.stuck.map(function(e){return e.n;}).join(", "));
     L.push("Peso médio: "+(R.pC!=null?br(R.pC)+" kg":"sem registro")+(R.dP!=null?" ("+sg(R.dP,1," kg")+")":""));
     L.push("Cintura: "+(R.cC!=null?br(R.cC)+" cm":"sem registro")+(R.dC!=null?" ("+sg(R.dC,1," cm")+")":""));
-    L.push("Dieta: "+R.dOk+"/7 dias seguidos · proteína média "+(R.prot!=null?R.prot+" g":"—")+" · creatina "+R.cr+"/7");
+    if(R.dWait)L.push("Dieta: em espera");else L.push("Dieta: "+R.dOk+"/7 dias seguidos · proteína média "+(R.prot!=null?R.prot+" g":"—")+" · creatina "+R.cr+"/7");
     L.push("Meta atual: ~"+R.meta.kcal+" kcal, "+R.meta.prot+" g proteína");
     L.push("Leitura: "+R.leit);
     return L.join("\n");
@@ -102,8 +106,8 @@
     var row=function(t,v){return '<div class="ranks"><div><span>'+t+'</span><span style="color:var(--fg);text-align:right">'+v+'</span></div></div>';};
     h+=row("Peso médio",R.pC!=null?br(R.pC)+" kg"+(R.dP!=null?' <em style="font-style:normal;color:var(--muted)">('+sg(R.dP,1," kg")+')</em>':""):"sem pesagem");
     h+=row("Cintura",R.cC!=null?br(R.cC)+" cm"+(R.dC!=null?' <em style="font-style:normal;color:var(--muted)">('+sg(R.dC,1," cm")+')</em>':""):"sem medida");
-    h+=row("Dieta seguida",R.dOk+"/7 dias");
-    h+=row("Proteína média",R.prot!=null?R.prot+" g / "+R.meta.prot+" g":"—");
+    h+=row("Dieta seguida",R.dWait?"em espera":R.dOk+"/7 dias");
+    if(!R.dWait)h+=row("Proteína média",R.prot!=null?R.prot+" g / "+R.meta.prot+" g":"—");
     if(R.up.length)h+='<p class="r-l"><b style="color:var(--green)">Evoluíram:</b> '+R.up.map(function(x){return esc(x.e.n)+' <span class="r-m">'+fmtB(x.b.best)+' → '+fmtB(x.a.best)+'</span>';}).join(" · ")+'</p>';
     if(R.down.length)h+='<p class="r-l"><b style="color:var(--danger)">Caíram:</b> '+R.down.map(function(x){return esc(x.e.n);}).join(" · ")+'</p>';
     if(R.ready.length)h+='<p class="r-l"><b style="color:var(--cyan)">Subir carga no próximo treino:</b> '+R.ready.map(function(e){return esc(e.n);}).join(" · ")+'</p>';

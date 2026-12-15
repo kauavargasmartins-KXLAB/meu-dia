@@ -32,10 +32,12 @@
 
   function render(){
     if(!$("v-dieta"))return;
-    var hk=dkey(new Date()), d=dia(hk), meta=window.DietaMeta();
+    var ini=null;try{ini=localStorage.getItem("dieta-inicio");}catch(e){}
+    var wait=!ini; $("dWait").hidden=!wait; $("dAguaCard").hidden=wait;
+    var hk=dkey(new Date()), d=wait?{m:[],agua:0}:dia(hk), meta=window.DietaMeta();
     var kc=0,pr=0; REF.forEach(function(r){if(d.m.indexOf(r.id)>=0){kc+=r.k;pr+=r.p;}});
     $("dKcal").textContent=kc.toLocaleString("pt-BR"); $("dKcalMeta").textContent="de ~"+meta.kcal.toLocaleString("pt-BR")+" kcal";
-    $("dProt").textContent=pr+" g"; $("dProtMeta").textContent="de "+meta.prot+" g de proteína";
+    $("dProt").textContent=wait?"Em espera":pr+" g"; $("dProtMeta").textContent="de "+meta.prot+" g de proteína";
     $("dProtBar").style.width=Math.min(100,pr/meta.prot*100)+"%";
     $("dAgua").textContent=(d.agua*0.25).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" L";
     $("dAguaBar").style.width=Math.min(100,d.agua/AGUA_META*100)+"%";
@@ -48,15 +50,16 @@
       li.className="g-item"+(openId===r.id?" open":"");
       li.innerHTML='<div class="g-row" style="cursor:default"><div class="g-th" style="font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--muted)">'+r.h+'</div>'
         +'<button type="button" class="g-mid d-open" style="background:none;border:0;text-align:left;padding:0;cursor:pointer"><strong>'+esc(r.n)+'</strong><span>~'+r.k+' kcal · '+r.p+' g proteína · ver trocas</span></button>'
-        +'<button type="button" class="chk" aria-pressed="'+(ok?"true":"false")+'" aria-label="'+(ok?"Desmarcar ":"Marcar ")+esc(r.n)+'" style="'+(ok?"background:var(--green);border-color:var(--green)":"")+'"><svg style="stroke:'+(ok?"#04110a":"transparent")+';stroke-width:3"><use href="#i-check"/></svg></button></div>'
+        +(wait?'<span></span>':'<button type="button" class="chk" aria-pressed="'+(ok?"true":"false")+'" aria-label="'+(ok?"Desmarcar ":"Marcar ")+esc(r.n)+'" style="'+(ok?"background:var(--green);border-color:var(--green)":"")+'"><svg style="stroke:'+(ok?"#04110a":"transparent")+';stroke-width:3"><use href="#i-check"/></svg></button>')+'</div>'
         +'<div class="g-det" style="padding-top:0"><p>'+esc(r.c)+'</p>'+(openId===r.id?((r.obs?'<p class="muted">'+esc(r.obs)+'</p>':'')+'<p class="muted" style="margin-top:2px">Trocas que valem o mesmo:</p>'+r.t.map(function(x){return '<p>• '+esc(x)+'</p>';}).join("")):'')+'</div>';
       li.querySelector(".d-open").addEventListener("click",function(){openId=openId===r.id?null:r.id;render();});
-      li.querySelector(".chk").addEventListener("click",function(){var x=dia(hk),i=x.m.indexOf(r.id);if(i>=0)x.m.splice(i,1);else{x.m.push(r.id);toast("Refeição feita: "+esc(r.n));}D[hk]=x;js(S_D,D);render();});
+      if(!wait)li.querySelector(".chk").addEventListener("click",function(){var x=dia(hk),i=x.m.indexOf(r.id);if(i>=0)x.m.splice(i,1);else{x.m.push(r.id);toast("Refeição feita: "+esc(r.n));}D[hk]=x;js(S_D,D);render();});
       ul.appendChild(li);
     });
   }
   function init(){
     if(!$("v-dieta"))return;
+    $("dStart").addEventListener("click",function(){var b=this;if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Toque de novo para começar hoje";setTimeout(function(){delete b.dataset.armed;b.textContent="Começar a dieta hoje";},4000);return;}try{localStorage.setItem("dieta-inicio",dkey(new Date()));}catch(e){}toast("Dieta iniciada. Bora!");render();if(window.RelatorioRender)window.RelatorioRender();});
     $("dAguaMais").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.agua=Math.min(40,x.agua+1);D[k]=x;js(S_D,D);render();});
     $("dAguaMenos").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.agua=Math.max(0,x.agua-1);D[k]=x;js(S_D,D);render();});
     $("dCreat").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.creat=!x.creat;D[k]=x;js(S_D,D);render();});
