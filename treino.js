@@ -41,6 +41,10 @@
   function load(){try{return JSON.parse(localStorage.getItem(S_LOG)||"{}")||{};}catch(e){return {};}}
   function persist(){try{localStorage.setItem(S_LOG,JSON.stringify(log));}catch(e){toast("Não deu para salvar neste navegador");}}
   var log=load();
+  var S_TIPO="treino-tipo-v1", S_MUAY="treino-muay-v1";
+  function jl(k){try{return JSON.parse(localStorage.getItem(k)||"{}")||{};}catch(e){return {};}}
+  function js(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+  var tipos=jl(S_TIPO), muay=jl(S_MUAY);
 
   function semana(){var a=new Date(INICIO+"T12:00:00"),b=new Date(dkey(new Date())+"T12:00:00");return Math.max(1,Math.floor((b-a)/864e5/7)+1);}
   function fase(w){return w<=2?{n:"Semanas 1–2 · readaptação",d:"2 séries por exercício, carga moderada, foco na técnica.",max:2}
@@ -71,6 +75,17 @@
     var F=FICHA[sel];
     $("tTitle").textContent=DN[sel]+" · "+F.t;
     $("tSub").textContent=hd===0&&!isHoje?"Hoje é domingo: descanso. Caminhada leve opcional.":(isHoje?"Treino de hoje. Anote carga e repetições de cada série.":"Só visualização. O registro abre no dia do treino.");
+
+    // Academia ou Muay Thai (vale para hoje)
+    var tp=tipos[hk]||"academia", isMuay=isHoje&&tp==="muay";
+    $("tTipoBox").hidden=!isHoje||sel===0;
+    $("tAcad").setAttribute("aria-pressed",tp==="academia"?"true":"false"); $("tMuay").setAttribute("aria-pressed",tp==="muay"?"true":"false");
+    $("tMuayCard").hidden=!isMuay; $("tAcadBox").hidden=isMuay;
+    if(isMuay){var mm=muay[hk]||{};if(document.activeElement!==$("tMDur"))$("tMDur").value=mm.dur||"";$("tMInt").value=mm.int||"";if(document.activeElement!==$("tMNota"))$("tMNota").value=mm.nota||"";}
+    if(isMuay)$("tTitle").textContent=DN[sel]+" · Muay Thai";
+    if(isMuay)$("tSub").textContent="Hoje é dia de Muay Thai. Anote a aula abaixo.";
+    $("tPhaseD").hidden=isMuay;
+    semanaResumo(hoje);
 
     var list=$("tList"); list.innerHTML="";
     var dia=log[hk]||{}, feitos=0;
@@ -123,9 +138,24 @@
     btn.disabled=!!marcado;
   }
 
+  function semanaResumo(hoje){
+    var mon=new Date(hoje); mon.setDate(hoje.getDate()-((hoje.getDay()+6)%7));
+    var ac=0,mt=0,chk={};try{chk=JSON.parse(localStorage.getItem("rotina-checks-v1")||"{}")||{};}catch(e){}
+    for(var i=0;i<6;i++){var d=new Date(mon);d.setDate(mon.getDate()+i);var k=dkey(d);
+      var feito=(chk[k]||[]).indexOf("train")>=0||(tipos[k]==="muay"&&muay[k]&&(muay[k].dur||muay[k].nota));
+      if(!feito&&log[k])feito=Object.keys(log[k]).some(function(id){return id==="_feito"?log[k][id].length:(log[k][id]||[]).some(function(z){return z&&z.r;});});
+      if(feito){if(tipos[k]==="muay")mt++;else ac++;}}
+    $("tWeek").innerHTML='<div class="sec-head"><h2>Esta semana</h2><span class="xpnum">'+(ac+mt)+'/6 treinos</span></div><div class="stats" style="grid-template-columns:1fr 1fr"><div class="stat"><b>'+ac+'</b><span>academia</span></div><div class="stat"><b>'+mt+'</b><span>muay thai</span></div></div>';
+  }
+  function setTipo(t){var k=dkey(new Date());if(t==="academia")delete tipos[k];else tipos[k]=t;js(S_TIPO,tipos);render._force=true;render();if(window.MeuDia&&window.MeuDia.render)window.MeuDia.render();}
+  function saveMuay(){var k=dkey(new Date());muay[k]={dur:$("tMDur").value.replace(/\D/g,"").slice(0,3),int:$("tMInt").value,nota:$("tMNota").value.trim().slice(0,300)};js(S_MUAY,muay);}
+
   function init(){
     if(!$("v-treino"))return;
-    $("tDone").addEventListener("click",function(){if(window.MeuDia){window.MeuDia.markTrain();toast("Treino concluído. Bom trabalho!");render._force=true;render();}});
+    $("tAcad").addEventListener("click",function(){setTipo("academia");});
+    $("tMuay").addEventListener("click",function(){setTipo("muay");});
+    ["tMDur","tMInt","tMNota"].forEach(function(i){$(i).addEventListener("change",function(){saveMuay();semanaResumo(new Date());});});
+    $("tDone").addEventListener("click",function(){if(window.MeuDia){window.MeuDia.markTrain();if(tipos[dkey(new Date())]==="muay")saveMuay();toast("Treino concluído. Bom trabalho!");render._force=true;render();}});
     window.TreinoRender=function(){render._force=true;render();};
     render._force=true; render();
   }

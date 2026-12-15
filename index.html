@@ -363,8 +363,27 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       <div class="g-sub" id="tPhaseD" style="opacity:.75"></div>
     </div>
     <div class="g-chips" id="tDays" role="group" aria-label="Dia da ficha"></div>
+    <div id="tTipoBox">
+      <div class="eyebrow" style="margin-bottom:6px">Hoje eu vou para</div>
+      <div class="seg" role="group" aria-label="Tipo de treino de hoje" style="align-self:stretch">
+        <button type="button" id="tAcad" aria-pressed="true" style="flex:1">Academia</button>
+        <button type="button" id="tMuay" aria-pressed="false" style="flex:1">Muay Thai</button>
+      </div>
+    </div>
+    <div class="card g-form" id="tMuayCard" hidden>
+      <h2>Muay Thai</h2>
+      <p class="note" style="text-align:left;margin:0">A ficha da academia de hoje fica para outro dia. Anote como foi a aula.</p>
+      <div class="g-two">
+        <div class="field"><label for="tMDur">Duração (min)</label><input id="tMDur" inputmode="numeric" placeholder="60" autocomplete="off"></div>
+        <div class="field"><label for="tMInt">Intensidade</label><select id="tMInt"><option value="">—</option><option>Leve</option><option>Moderada</option><option>Forte</option></select></div>
+      </div>
+      <div class="field"><label for="tMNota">Anotação</label><textarea id="tMNota" rows="3" placeholder="Ex.: técnica de chute, 5 rounds de sparring"></textarea></div>
+    </div>
+    <div id="tAcadBox" class="view">
     <div class="sec-head"><h2>Exercícios</h2><span class="xpnum" id="tCount"></span></div>
     <ul class="list" id="tList"></ul>
+    </div>
+    <div class="card" id="tWeek"></div>
     <button class="btn primary" type="button" id="tDone">Concluir treino de hoje</button>
     <div class="note">Aumente a carga aos poucos quando completar o topo da faixa com execução controlada. Se algum exercício causar dor, troque antes de insistir.</div>
     </div>
@@ -500,6 +519,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   var S_CHECK="rotina-checks-v1", S_NAME="rotina-nome", S_PHOTO="rotina-foto";
   var DIAS=["dom","seg","ter","qua","qui","sex","sáb"];
   var filter="pend", off=0;
+  function tipo(k){try{return (JSON.parse(localStorage.getItem("treino-tipo-v1")||"{}")||{})[k]||"academia";}catch(e){return "academia";}}
   function vday(){var d=new Date();d.setDate(d.getDate()-off);return d;}
 
   function toM(h){var p=h.split(":");return +p[0]*60+ +p[1];}
@@ -580,7 +600,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     if(has){for(var i=0;i<T.length;i++){if(m>=T[i].sm&&m<T[i].em){cur=T[i];next=T[i+1]||null;break;}}if(!cur){for(var j=0;j<T.length;j++){if(m<T[j].sm){next=T[j];break;}}}}
     var al=$("nowAlert"); al.hidden=true;
     if(cur){
-      $("nowEye").textContent="Agora · "+cur.s+"–"+cur.e; $("nowTitle").textContent=cur.n; $("nowSub").textContent=cur.d;
+      $("nowEye").textContent="Agora · "+cur.s+"–"+cur.e; $("nowTitle").textContent=(cur.id==="train"&&tipo(k)==="muay")?"Muay Thai":cur.n; $("nowSub").textContent=(cur.id==="train"&&tipo(k)==="muay")?"Aula de Muay Thai. Anote como foi na aba Treino.":cur.d;
       $("nowBar").style.width=((m-cur.sm)/(cur.em-cur.sm)*100).toFixed(1)+"%";
       $("nowLeft").innerHTML="Faltam <b>"+fmt(cur.em-m)+"</b>";
       $("nowNext").innerHTML=next?("Depois: <b>"+esc(next.n)+"</b> às "+next.s):(wd?"Depois: <b>dormir</b>":"Depois: <b>resto do dia livre</b>");
@@ -607,7 +627,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
       var d=c.indexOf(b.id)>=0;
       var li=document.createElement("li");
       li.className="mis"+(d?" done":"")+(cur0===b?" cur":"");
-      li.innerHTML='<div class="ico"><svg><use href="#i-'+b.i+'"/></svg></div><div class="mid'+(b.id==="train"?' link':'')+'"><strong>'+esc(b.n)+'</strong><span class="tm">'+b.s+"–"+b.e+'</span></div>';
+      var nm=b.n; if(b.id==="train"&&tipo(dkey(vd))==="muay")nm="Muay Thai";
+      li.innerHTML='<div class="ico"><svg><use href="#i-'+b.i+'"/></svg></div><div class="mid'+(b.id==="train"?' link':'')+'"><strong>'+esc(nm)+'</strong><span class="tm">'+b.s+"–"+b.e+'</span></div>';
       if(b.id==="train")li.querySelector(".mid").addEventListener("click",function(){show("treino");});
       var bt=document.createElement("button");
       bt.type="button";bt.className="chk";bt.id="chk-"+b.id;
@@ -686,6 +707,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
   window.MeuDia={
     trainDone:function(){return checks(dkey(new Date())).indexOf("train")>=0;},
+    render:function(){render();},
     markTrain:function(){var k=dkey(new Date()),a=checks(k);if(a.indexOf("train")<0){a.push("train");data[k]=a;set(S_CHECK,JSON.stringify(data));}render();}
   };
   renderIdentity(); render();
