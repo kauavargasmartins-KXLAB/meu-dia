@@ -1,0 +1,67 @@
+/* Aba Dieta: plano v1 montado no chat, checklist de refeições, proteína do dia, água e suplementos. Salvo no localStorage. */
+(function(){
+  var S_D="dieta-v1", S_META="dieta-meta-v1";
+  // Estimativas aproximadas (kcal / proteína). Plano v1 — 14/12/2026.
+  var REF=[
+    {id:"cafe",h:"07:45",n:"Café da manhã",c:"3 ovos mexidos + 2 fatias de pão integral + 1 banana + café",k:440,p:25,
+      obs:"Você não tem o hábito: nas 2 primeiras semanas, pode comer metade.",t:["Iogurte natural + 40 g de aveia + 1 fruta","Tapioca (2 colheres de goma) com 2 ovos + 1 fruta"]},
+    {id:"almoco",h:"12:30",n:"Almoço",c:"150 g de frango grelhado + 200 g de arroz (5 colheres cheias) + salada à vontade + legumes + 1 colher de azeite",k:650,p:50,
+      t:["Peixe grelhado 180 g no lugar do frango","200 g de batata ou macarrão no lugar do arroz"]},
+    {id:"lanche",h:"15:30",n:"Lanche da tarde",c:"Iogurte natural + 30 g de aveia + 1 fruta + 1 colher de mel",k:290,p:12,
+      t:["Sanduíche de pão integral com frango desfiado","1 dose de whey batida com banana e leite"]},
+    {id:"pre",h:"17:15",n:"Pré-treino",c:"1 pão francês + 1 colher de pasta de amendoim + 1 banana",k:300,p:9,
+      t:["Tapioca com banana","150 g de batata-doce + 2 ovos"]},
+    {id:"jantar",h:"19:15",n:"Jantar (pós-treino)",c:"150 g de carne (patinho, alcatra ou churrasco magro) ou peixe + 250 g de arroz ou batata + legumes + 1 colher de azeite",k:700,p:45,
+      t:["150 g de frango grelhado no lugar da carne","250 g de macarrão cozido com carne moída magra"]},
+    {id:"ceia",h:"22:00",n:"Ceia (opcional)",c:"1 dose de whey ou 1 iogurte + 1 fruta",k:200,p:22,
+      obs:"Use nos dias em que a proteína ainda não bateu a meta.",t:["2 ovos cozidos + 1 fruta"]}
+  ];
+  var AGUA_META=12; // copos de 250 ml = 3 L
+  window.DIETA_REF=REF;
+  var $=function(id){return document.getElementById(id);};
+  function pad(n){return (n<10?"0":"")+n;}
+  function dkey(d){return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());}
+  function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  function toast(t){var el=$("toast");if(!el)return;el.innerHTML=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(function(){el.classList.remove("show");},2200);}
+  function jl(k,d){try{return JSON.parse(localStorage.getItem(k)||"null")||d;}catch(e){return d;}}
+  function js(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){toast("Não deu para salvar neste navegador");}}
+  var D=jl(S_D,{});
+  window.DietaMeta=function(){return jl(S_META,{kcal:2600,prot:130});};
+  function dia(k){var x=D[k]||{};x.m=x.m||[];x.agua=x.agua||0;return x;}
+  var openId=null;
+
+  function render(){
+    if(!$("v-dieta"))return;
+    var hk=dkey(new Date()), d=dia(hk), meta=window.DietaMeta();
+    var kc=0,pr=0; REF.forEach(function(r){if(d.m.indexOf(r.id)>=0){kc+=r.k;pr+=r.p;}});
+    $("dKcal").textContent=kc.toLocaleString("pt-BR"); $("dKcalMeta").textContent="de ~"+meta.kcal.toLocaleString("pt-BR")+" kcal";
+    $("dProt").textContent=pr+" g"; $("dProtMeta").textContent="de "+meta.prot+" g de proteína";
+    $("dProtBar").style.width=Math.min(100,pr/meta.prot*100)+"%";
+    $("dAgua").textContent=(d.agua*0.25).toLocaleString("pt-BR",{minimumFractionDigits:2,maximumFractionDigits:2})+" L";
+    $("dAguaBar").style.width=Math.min(100,d.agua/AGUA_META*100)+"%";
+    $("dCreat").setAttribute("aria-pressed",d.creat?"true":"false"); $("dCreat").textContent=d.creat?"Creatina tomada ✓":"Creatina 3–5 g";
+    $("dWhey").setAttribute("aria-pressed",d.whey?"true":"false"); $("dWhey").textContent=d.whey?"Whey tomado ✓":"Whey (se precisar)";
+
+    var ul=$("dList"); ul.innerHTML="";
+    REF.forEach(function(r){
+      var ok=d.m.indexOf(r.id)>=0, li=document.createElement("li");
+      li.className="g-item"+(openId===r.id?" open":"");
+      li.innerHTML='<div class="g-row" style="cursor:default"><div class="g-th" style="font-family:var(--f-mono);font-size:11px;font-weight:700;color:var(--muted)">'+r.h+'</div>'
+        +'<button type="button" class="g-mid d-open" style="background:none;border:0;text-align:left;padding:0;cursor:pointer"><strong>'+esc(r.n)+'</strong><span>~'+r.k+' kcal · '+r.p+' g proteína · ver trocas</span></button>'
+        +'<button type="button" class="chk" aria-pressed="'+(ok?"true":"false")+'" aria-label="'+(ok?"Desmarcar ":"Marcar ")+esc(r.n)+'" style="'+(ok?"background:var(--green);border-color:var(--green)":"")+'"><svg style="stroke:'+(ok?"#04110a":"transparent")+';stroke-width:3"><use href="#i-check"/></svg></button></div>'
+        +'<div class="g-det" style="padding-top:0"><p>'+esc(r.c)+'</p>'+(openId===r.id?((r.obs?'<p class="muted">'+esc(r.obs)+'</p>':'')+'<p class="muted" style="margin-top:2px">Trocas que valem o mesmo:</p>'+r.t.map(function(x){return '<p>• '+esc(x)+'</p>';}).join("")):'')+'</div>';
+      li.querySelector(".d-open").addEventListener("click",function(){openId=openId===r.id?null:r.id;render();});
+      li.querySelector(".chk").addEventListener("click",function(){var x=dia(hk),i=x.m.indexOf(r.id);if(i>=0)x.m.splice(i,1);else{x.m.push(r.id);toast("Refeição feita: "+esc(r.n));}D[hk]=x;js(S_D,D);render();});
+      ul.appendChild(li);
+    });
+  }
+  function init(){
+    if(!$("v-dieta"))return;
+    $("dAguaMais").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.agua=Math.min(40,x.agua+1);D[k]=x;js(S_D,D);render();});
+    $("dAguaMenos").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.agua=Math.max(0,x.agua-1);D[k]=x;js(S_D,D);render();});
+    $("dCreat").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.creat=!x.creat;D[k]=x;js(S_D,D);render();});
+    $("dWhey").addEventListener("click",function(){var k=dkey(new Date()),x=dia(k);x.whey=!x.whey;D[k]=x;js(S_D,D);render();});
+    window.DietaRender=render; render();
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();

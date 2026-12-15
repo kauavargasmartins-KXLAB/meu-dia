@@ -233,10 +233,19 @@ h2{font-family:var(--f-display);font-weight:700;font-size:16px;margin:0;letter-s
 .mis .mid.link{cursor:pointer}
 .m-np{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:8px;padding:3px 7px;white-space:nowrap}
 .mis .mid.link .tm::after{content:" · ver ficha";color:var(--cyan);font-family:var(--f-body)}
+/* Relatório + Dieta */
+.r-l{margin:0;font-size:13.5px;line-height:1.5}
+.r-m{color:var(--muted);font-size:12.5px}
+.r-box{background:var(--bg-2);border:1px solid rgba(34,211,238,.35);border-radius:14px;padding:12px;font-size:13.5px}
+.r-box p{margin:6px 0 0}
+.d-bar{height:8px;border-radius:99px;background:rgba(0,0,0,.3);overflow:hidden}
+.d-bar i{display:block;height:100%;width:0;background:#fff;border-radius:99px;transition:width .5s}
+.d-sup{display:flex;gap:8px}
+.d-sup .g-chip{flex:1;justify-content:center}
 /* Nav */
 nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(safe-area-inset-right,0px)) calc(10px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));background:linear-gradient(180deg,transparent,rgba(4,7,11,.92) 30%)}
-.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;background:rgba(14,20,28,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:6px}
-.navbtn{border:0;background:transparent;border-radius:14px;padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
+.navin{max-width:520px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);gap:2px;background:rgba(14,20,28,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:6px}
+.navbtn{border:0;background:transparent;border-radius:14px;padding:8px 2px;letter-spacing:-.01em;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);cursor:pointer}
 .navbtn svg{width:22px;height:22px;stroke:currentColor}
 .navbtn[aria-current="page"]{background:var(--grad);color:#fff;box-shadow:0 8px 24px -10px rgba(34,211,238,.8)}
 
@@ -338,6 +347,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 
   <!-- PROGRESSO -->
   <section class="view" id="v-prog" hidden>
+    <div class="card" id="rep"></div>
     <div class="card">
       <div class="sec-head"><h2>Esta semana</h2><span class="xpnum" id="weekAvg">média 0%</span></div>
       <div class="chart" id="chart"></div>
@@ -425,6 +435,26 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     </div>
   </section>
 
+  <!-- DIETA -->
+  <section class="view" id="v-dieta" hidden>
+    <div class="g-hero">
+      <div class="lbl" style="font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:rgba(255,255,255,.8)">Proteína de hoje</div>
+      <div class="g-total" id="dProt">0 g</div>
+      <div class="g-sub" id="dProtMeta"></div>
+      <div class="d-bar"><i id="dProtBar"></i></div>
+      <div class="g-sub"><b id="dKcal">0</b> kcal <span id="dKcalMeta"></span> · plano v1 (ganho de massa)</div>
+    </div>
+    <div class="card">
+      <div class="sec-head"><h2>Água</h2><span class="xpnum">meta 3 L</span></div>
+      <div class="g-mrow"><button type="button" class="btn" id="dAguaMenos" style="width:56px" aria-label="Tirar 1 copo">−</button><b id="dAgua" style="font-family:var(--f-display);font-size:24px">0 L</b><button type="button" class="btn primary" id="dAguaMais" style="width:auto">+ 1 copo (250 ml)</button></div>
+      <div class="nbar"><i id="dAguaBar"></i></div>
+      <div class="d-sup"><button type="button" class="g-chip" id="dCreat" aria-pressed="false">Creatina 3–5 g</button><button type="button" class="g-chip" id="dWhey" aria-pressed="false">Whey (se precisar)</button></div>
+    </div>
+    <div class="sec-head"><h2>Refeições</h2></div>
+    <ul class="list" id="dList"></ul>
+    <div class="note">Valores aproximados. Plano montado com o Claude, que não substitui um nutricionista. Ajustes semanais saem do relatório na aba Progresso.</div>
+  </section>
+
   <!-- GASTOS -->
   <section class="view" id="v-gastos" hidden>
     <div class="g-hero">
@@ -492,6 +522,7 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
     <button class="navbtn" type="button" data-v="hoje" aria-current="page"><svg><use href="#i-home"/></svg>Hoje</button>
     <button class="navbtn" type="button" data-v="prog"><svg><use href="#i-chart"/></svg>Progresso</button>
     <button class="navbtn" type="button" data-v="treino"><svg><use href="#i-gym"/></svg>Treino</button>
+    <button class="navbtn" type="button" data-v="dieta"><svg><use href="#i-food"/></svg>Dieta</button>
     <button class="navbtn" type="button" data-v="gastos"><svg><use href="#i-receipt"/></svg>Gastos</button>
     <button class="navbtn" type="button" data-v="perfil"><svg><use href="#i-user"/></svg>Perfil</button>
   </div>
@@ -659,7 +690,9 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
   // Abas
   var navs=document.querySelectorAll(".navbtn");
   function show(v){
-    ["hoje","prog","treino","gastos","perfil"].forEach(function(x){$("v-"+x).hidden=(x!==v);});
+    ["hoje","prog","treino","dieta","gastos","perfil"].forEach(function(x){$("v-"+x).hidden=(x!==v);});
+    if(v==="prog"&&window.RelatorioRender)window.RelatorioRender();
+    if(v==="dieta"&&window.DietaRender)window.DietaRender();
     if(v==="treino"&&window.TreinoRender)window.TreinoRender();
     navs.forEach(function(n){if(n.dataset.v===v)n.setAttribute("aria-current","page");else n.removeAttribute("aria-current");});
     try{window.scrollTo(0,0);}catch(e){}
@@ -718,6 +751,8 @@ nav{position:fixed;left:0;right:0;bottom:0;z-index:20;padding:8px max(16px,env(s
 <script src="gastos.js"></script>
 <script src="treino.js"></script>
 <script src="medidas.js"></script>
+<script src="dieta.js"></script>
+<script src="relatorio.js"></script>
 <script>(function(){var f=document.getElementById("tsFicha"),m=document.getElementById("tsMed");function sw(med){document.getElementById("v-ficha").hidden=med;document.getElementById("v-medidas").hidden=!med;f.setAttribute("aria-pressed",med?"false":"true");m.setAttribute("aria-pressed",med?"true":"false");if(med&&window.MedidasRender)window.MedidasRender();}f.addEventListener("click",function(){sw(false);});m.addEventListener("click",function(){sw(true);});})();</script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",function(){navigator.serviceWorker.register("sw.js").catch(function(){});});}</script>
 </body>
